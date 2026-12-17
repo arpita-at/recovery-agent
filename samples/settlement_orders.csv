@@ -1,0 +1,11 @@
+order_id,marketplace,sku,status,sale_value,units,commission_charged,commission_rate,shipping_charged,shipping_contracted,weight_charged_kg,weight_actual_kg,length_cm,breadth_cm,height_cm,settlement_received,settlement_expected,rto_received_on,rto_initiated_on,return_restocked
+405-7781202,amazon,SKU-ALM-250G,delivered,649.00,1,110.33,0.1300,68.00,68.00,0.5,0.45,18,12,8,470.67,470.67,,,
+405-7781455,amazon,SKU-CSH-500G,delivered,1249.00,1,224.82,0.1300,82.00,82.00,1.5,0.62,22,16,10,942.18,942.18,,,
+405-7782011,amazon,SKU-HON-250G,delivered,399.00,1,67.83,0.1300,124.00,68.00,0.5,0.48,16,11,7,207.17,263.17,,,
+OD-33920114,flipkart,SKU-RAI-1KG,delivered,289.00,1,52.02,0.1500,54.00,54.00,1.1,1.05,24,18,9,182.98,182.98,,,
+OD-33920876,flipkart,SKU-TUR-500G,rto,219.00,1,0.00,0.1500,96.00,48.00,0.6,0.55,15,10,6,-96.00,-48.00,,2026-11-10,
+OD-33921244,flipkart,SKU-MUE-400G,lost,459.00,1,0.00,0.1500,62.00,62.00,0.9,0.85,20,14,9,-62.00,397.00,,,
+MY-7741209,myntra,SKU-TEE-BLK-M,returned,799.00,1,183.77,0.2300,74.00,74.00,0.4,0.38,28,20,4,541.23,541.23,2026-12-02,2026-11-26,no
+MY-7741588,myntra,SKU-SOK-WHT,delivered,299.00,1,91.19,0.2300,61.00,61.00,0.3,0.28,16,12,5,146.81,146.81,,,
+MS-5512093,meesho,SKU-OAT-1KG,delivered,349.00,1,38.39,0.1100,58.00,58.00,2.4,1.02,30,22,12,252.61,252.61,,,
+MS-5512544,meesho,SKU-GHE-500ML,delivered,699.00,1,76.89,0.1100,71.00,71.00,0.8,0.75,19,13,11,536.11,551.11,,,

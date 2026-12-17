@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>recovery-agent</title>
+<style>
+  :root {
+    --ink: #11161c; --mute: #5d6b7a; --line: #e2e7ec; --bg: #f7f9fb;
+    --ok: #0f7b4f; --warn: #a8600a; --stop: #a3241c; --card: #fff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 36px 20px 64px; }
+  h1 { font-size: 25px; margin: 0 0 4px; letter-spacing: -0.015em; }
+  .sub { color: var(--mute); margin: 0 0 28px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .tile .k { color: var(--mute); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .tile .v { font-size: 23px; font-variant-numeric: tabular-nums; margin-top: 5px; }
+  .tile.good .v { color: var(--ok); } .tile.block .v { color: var(--warn); }
+  .note { background: #fffdf5; border: 1px solid #f0e3bd; border-radius: 10px;
+    padding: 13px 16px; margin: 16px 0 26px; color: #5f4b16; font-size: 14px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--mute); margin: 30px 0 10px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 13px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); background: #fbfcfd; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px;
+    border: 1px solid var(--line); background: #fbfcfd; white-space: nowrap; }
+  .pill.ok { color: var(--ok); border-color: #bfe3d0; background: #f2fbf6; }
+  .pill.no { color: var(--stop); border-color: #f0cdc9; background: #fdf4f3; }
+  .pill.wait { color: var(--warn); border-color: #f0e0bd; background: #fffaf0; }
+  .why { color: var(--mute); font-size: 13px; }
+  .foot { color: var(--mute); font-size: 13px; margin-top: 34px; }
+  code { background: #eef2f6; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>recovery-agent</h1>
+  <p class="sub">Money leaking out of 1P consignments and 3P settlements, named, priced, and attributed to whoever owes it. Synthetic sample.</p>
+
+  <div id="tiles" class="tiles"></div>
+
+  <div class="note" id="declined"></div>
+
+  <h2>Claims, ranked by rupees per remaining day</h2>
+  <table><thead><tr>
+    <th>Reference</th><th>Owed by</th><th>Cause</th><th class="n">Units</th>
+    <th class="n">Value</th><th class="n">Days left</th><th>Status</th>
+  </tr></thead><tbody id="claims"></tbody></table>
+
+  <h2>Gaps the rules deliberately did not claim</h2>
+  <table><thead><tr>
+    <th>Reference</th><th>Cause</th><th>Why no claim</th>
+  </tr></thead><tbody id="declinedrows"></tbody></table>
+
+  <p class="foot">Rules decide. A model is used only to draft the claim narrative, and only from
+  evidence it was handed. Nothing here files a claim, sends an email, or posts a credit note:
+  a person approves every rupee. Run it yourself with
+  <code>uvicorn app.main:app --reload</code>.</p>
+</div>
+<script>
+const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN", {maximumFractionDigits: 0});
+
+fetch("api/sample").then(r => r.json()).then(d => {
+  const t = d.totals;
+  document.getElementById("tiles").innerHTML = [
+    ["Recoverable now", inr(t.recoverable_value), "good"],
+    ["Blocked or expired", inr(t.blocked_value), "block"],
+    ["Claims to file", t.recoverable_claims, ""],
+    ["Gaps declined", t.gaps_that_are_not_claims, ""],
+    ["Invoice exposure", inr(t.invoice_exposure), ""],
+  ].map(([k, v, c]) => `<div class="tile ${c}"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  document.getElementById("declined").textContent =
+    `${(t.declined_share * 100).toFixed(1)}% of the gaps found were deliberately not claimed. `
+    + `That number is the point: a claims process that raises every arithmetic difference it sees `
+    + `gets its claims refused in bulk and loses the channel's trust.`;
+
+  document.getElementById("claims").innerHTML = d.claims.map(c => {
+    const pill = c.expired ? `<span class="pill no">window closed</span>`
+      : c.filable ? `<span class="pill ok">ready to file</span>`
+      : `<span class="pill wait">missing ${c.evidence_missing.length} doc(s)</span>`;
+    return `<tr>
+      <td>${c.reference}<div class="why">${c.reason}</div></td>
+      <td>${c.defendant}</td><td>${c.cause.replace(/_/g, " ")}</td>
+      <td class="n">${c.units}</td><td class="n">${inr(c.value)}</td>
+      <td class="n">${c.days_left === null ? "—" : c.days_left}</td>
+      <td>${pill}</td></tr>`;
+  }).join("");
+
+  document.getElementById("declinedrows").innerHTML = d.not_a_claim.map(n =>
+    `<tr><td>${n.reference}</td><td>${n.cause.replace(/_/g, " ")}</td>
+     <td class="why">${n.reason}</td></tr>`).join("");
+});
+</script>
+</body>
+</html>

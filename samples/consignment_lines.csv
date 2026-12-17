@@ -1,0 +1,11 @@
+consignment,channel,sku,invoice_qty,invoice_uom,unit_cost,grn_qty,grn_uom,grn_status,grn_date,units_per_case
+SO-88412,amazon,SKU-ALM-250G,960,ea,118.40,40,cs,final,2026-11-28,24
+SO-88412,amazon,SKU-CSH-500G,480,ea,286.00,456,ea,final,2026-11-28,24
+SO-88413,flipkart,SKU-RAI-1KG,600,ea,74.50,540,ea,final,2026-11-20,12
+SO-88413,flipkart,SKU-TUR-500G,360,ea,96.00,360,ea,final,2026-11-20,12
+SO-88414,myntra,SKU-TEE-BLK-M,240,ea,310.00,,ea,open,,6
+SO-88415,zepto,SKU-OAT-1KG,300,ea,142.00,276,ea,open,2026-12-14,10
+SO-88416,blinkit,SKU-GHE-500ML,180,ea,398.00,192,ea,final,2026-12-10,12
+SO-88417,amazon,SKU-HON-250G,420,ea,164.00,420,ea,final,2026-12-12,24
+SO-88418,flipkart,SKU-MUE-400G,264,ea,188.00,0,ea,cancelled,2026-12-05,12
+SO-88419,myntra,SKU-SOK-WHT,720,ea,58.00,648,ea,final,2026-10-30,12

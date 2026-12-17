@@ -1,0 +1,9 @@
+[project]
+name = "recovery-agent"
+version = "0.1.0"
+description = "1P and 3P e-commerce revenue recovery. Deterministic rules name the cause and the defendant; a model only drafts the narrative."
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
