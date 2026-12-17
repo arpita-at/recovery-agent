@@ -38,9 +38,16 @@ def auth(authorization: str | None = Header(default=None)) -> None:
 
 
 async def _read(f: UploadFile | None) -> str:
+    """Read at most MAX_BYTES, and refuse rather than absorb anything larger.
+
+    Reading the whole upload and then checking its length is the wrong order: by the
+    time the check runs the bytes are already in memory, so the cap protects nothing.
+    Asking for one byte past the limit is enough to know the upload is too big without
+    ever holding it.
+    """
     if f is None:
         return ""
-    data = await f.read()
+    data = await f.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
         raise HTTPException(status_code=413, detail=f"file over {MAX_BYTES} bytes")
     return data.decode("utf-8", errors="replace")
