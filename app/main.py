@@ -19,6 +19,12 @@ from .shortfall import load_lines, load_pods
 
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 MAX_BYTES = int(os.environ.get("RECOVERY_MAX_BYTES", 8 * 1024 * 1024))
+
+# Row caps on top of the byte cap. Scoring is linear here, unlike an allocation
+# engine, but a byte cap still lets a very large row count through and the report
+# holds every claim in memory.
+MAX_ROWS = int(os.environ.get("RECOVERY_MAX_ROWS", 100_000))
+
 TOKEN = os.environ.get("RECOVERY_API_TOKEN")
 
 app = FastAPI(
@@ -44,6 +50,10 @@ async def _read(f: UploadFile | None) -> str:
     time the check runs the bytes are already in memory, so the cap protects nothing.
     Asking for one byte past the limit is enough to know the upload is too big without
     ever holding it.
+
+    This is the last line of defence, not the first. Starlette has parsed the multipart
+    body before this runs, so a deployment must also bound the request body at the
+    reverse proxy. MAX_ROWS below bounds the work that follows.
     """
     if f is None:
         return ""
@@ -106,11 +116,11 @@ async def report(
             detail="supply consignment_lines (1P), settlement_orders (3P), or both",
         )
 
+    lines = load_lines(lines_csv) if lines_csv else []
+    orders = load_orders(orders_csv) if orders_csv else []
+    if len(lines) > MAX_ROWS or len(orders) > MAX_ROWS:
+        raise HTTPException(status_code=413, detail=f"over {MAX_ROWS} rows")
+
     return JSONResponse(
-        run(
-            load_lines(lines_csv) if lines_csv else [],
-            load_pods(pods_csv) if pods_csv else {},
-            load_orders(orders_csv) if orders_csv else [],
-            on_hand=_all_evidence(),
-        )
+        run(lines, load_pods(pods_csv) if pods_csv else {}, orders, on_hand=_all_evidence())
     )

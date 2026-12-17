@@ -47,3 +47,13 @@ def test_report_accepts_3p_only():
     r = client.post("/api/report", files={"settlement_orders": ("o.csv", csv, "text/csv")})
     assert r.status_code == 200
     assert r.json()["totals"]["recoverable_value"] > 0
+
+
+def test_too_many_rows_is_refused():
+    from app.main import MAX_ROWS
+    head = ("consignment,channel,sku,invoice_qty,invoice_uom,unit_cost,grn_qty,"
+            "grn_uom,grn_status,grn_date,units_per_case\n")
+    rows = "".join(f"C{i},amazon,S{i},100,ea,10,90,ea,final,2026-12-10,0\n"
+                   for i in range(MAX_ROWS + 1))
+    r = client.post("/api/report", files={"consignment_lines": ("l.csv", head + rows, "text/csv")})
+    assert r.status_code == 413
